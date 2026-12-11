@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Telecomando TV Bluetooth Semplice</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-4">
+  <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-2xl space-y-5">
+
+    <!-- Intestazione e stato -->
+    <div class="flex items-center justify-between gap-2">
+      <h1 class="text-base font-bold tracking-tight">Telecomando TV BLE</h1>
+      <div id="statusBadge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-rose-500/15 text-rose-300 border border-rose-500/30">
+        <span id="statusDot" class="w-2 h-2 rounded-full bg-rose-400"></span>
+        <span id="statusText">Disconnesso</span>
+      </div>
+    </div>
+
+    <!-- Connetti / Disconnetti -->
+    <button
+      id="toggleConnBtn"
+      type="button"
+      class="w-full py-2.5 px-4 rounded-2xl bg-sky-500 hover:bg-sky-400 active:scale-[0.99] text-slate-950 font-semibold text-sm transition cursor-pointer"
+    >
+      Connetti Bluetooth
+    </button>
+
+    <!-- UUID essenziali -->
+    <div class="space-y-2.5 bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5 text-xs">
+      <div>
+        <label for="serviceUuid" class="block text-slate-400 mb-1">Service UUID</label>
+        <input
+          id="serviceUuid"
+          type="text"
+          value="6e400001-b5a3-f393-e0a9-e50e24dcca9e"
+          class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 font-mono text-slate-100 focus:outline-none focus:border-sky-500"
+        />
+      </div>
+      <div>
+        <label for="charUuid" class="block text-slate-400 mb-1">Characteristic UUID</label>
+        <input
+          id="charUuid"
+          type="text"
+          value="6e400002-b5a3-f393-e0a9-e50e24dcca9e"
+          class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 font-mono text-slate-100 focus:outline-none focus:border-sky-500"
+        />
+      </div>
+    </div>
+
+    <!-- Avviso / Ultimo comando inviato (fallback pulito) -->
+    <div id="outputBox" class="px-3.5 py-2.5 rounded-2xl bg-slate-950 border border-slate-800 text-xs text-slate-300 font-mono truncate">
+      Pronto — nessun comando inviato
+    </div>
+
+    <!-- Accensione & Muto -->
+    <div class="grid grid-cols-2 gap-3">
+      <button type="button" data-cmd="POWER" class="cmd-btn py-3 rounded-2xl bg-rose-600/25 hover:bg-rose-600/40 border border-rose-500/40 text-rose-200 font-semibold text-sm transition cursor-pointer">
+        Accensione
+      </button>
+      <button type="button" data-cmd="MUTE" class="cmd-btn py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 font-semibold text-sm transition cursor-pointer">
+        Muto
+      </button>
+    </div>
+
+    <!-- Frecce & OK -->
+    <div class="grid grid-cols-3 gap-2.5 items-center justify-items-center py-1">
+      <div></div>
+      <button type="button" data-cmd="UP" class="cmd-btn w-14 h-12 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 font-bold text-base transition cursor-pointer">▲</button>
+      <div></div>
+
+      <button type="button" data-cmd="LEFT" class="cmd-btn w-14 h-12 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 font-bold text-base transition cursor-pointer">◀</button>
+      <button type="button" data-cmd="OK" class="cmd-btn w-14 h-12 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition cursor-pointer">OK</button>
+      <button type="button" data-cmd="RIGHT" class="cmd-btn w-14 h-12 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 font-bold text-base transition cursor-pointer">▶</button>
+
+      <div></div>
+      <button type="button" data-cmd="DOWN" class="cmd-btn w-14 h-12 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 font-bold text-base transition cursor-pointer">▼</button>
+      <div></div>
+    </div>
+
+    <!-- Volume +/-, Canale +/- e Indietro -->
+    <div class="grid grid-cols-2 gap-3">
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" data-cmd="VOL_UP" class="cmd-btn py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 font-bold text-sm transition cursor-pointer">V+</button>
+        <button type="button" data-cmd="VOL_DOWN" class="cmd-btn py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 font-bold text-sm transition cursor-pointer">V-</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" data-cmd="CH_UP" class="cmd-btn py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 font-bold text-sm transition cursor-pointer">C+</button>
+        <button type="button" data-cmd="CH_DOWN" class="cmd-btn py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 font-bold text-sm transition cursor-pointer">C-</button>
+      </div>
+    </div>
+
+    <button type="button" data-cmd="BACK" class="cmd-btn w-full py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 font-semibold text-sm transition cursor-pointer">
+      Indietro
+    </button>
+
+  </div>
+
+  <script>
+    (() => {
+      const LABELS = {
+        POWER: 'Accensione',
+        MUTE: 'Muto',
+        UP: 'Su',
+        DOWN: 'Giù',
+        LEFT: 'Sinistra',
+        RIGHT: 'Destra',
+        OK: 'OK',
+        VOL_UP: 'Volume +',
+        VOL_DOWN: 'Volume -',
+        CH_UP: 'Canale +',
+        CH_DOWN: 'Canale -',
+        BACK: 'Indietro',
+      };
+
+      let device = null;
+      let characteristic = null;
+
+      const toggleConnBtn = document.getElementById('toggleConnBtn');
+      const statusBadge = document.getElementById('statusBadge');
+      const statusDot = document.getElementById('statusDot');
+      const statusText = document.getElementById('statusText');
+      const serviceUuidInput = document.getElementById('serviceUuid');
+      const charUuidInput = document.getElementById('charUuid');
+      const outputBox = document.getElementById('outputBox');
+
+      function showMessage(msg) {
+        outputBox.textContent = msg;
+      }
+
+      function setConnectedState(connected, name = '') {
+        if (connected) {
+          statusBadge.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+          statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+          statusText.textContent = name ? `Connesso (${name})` : 'Connesso';
+          toggleConnBtn.textContent = 'Disconnetti Bluetooth';
+        } else {
+          statusBadge.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-rose-500/15 text-rose-300 border border-rose-500/30';
+          statusDot.className = 'w-2 h-2 rounded-full bg-rose-400';
+          statusText.textContent = 'Disconnesso';
+          toggleConnBtn.textContent = 'Connetti Bluetooth';
+        }
+      }
+
+      function onDisconnected() {
+        characteristic = null;
+        setConnectedState(false);
+        showMessage('Bluetooth disconnesso');
+      }
+
+      async function connectBluetooth() {
+        if (!navigator.bluetooth || !navigator.bluetooth.requestDevice) {
+          showMessage('Web Bluetooth non supportato: modalità anteprima/locale attiva');
+          return;
+        }
+
+        const serviceUuid = serviceUuidInput.value.trim().toLowerCase();
+        const charUuid = charUuidInput.value.trim().toLowerCase();
+
+        if (!serviceUuid || !charUuid) {
+          showMessage('Inserisci Service UUID e Characteristic UUID');
+          return;
+        }
+
+        try {
+          statusText.textContent = 'Connessione...';
+          device = await navigator.bluetooth.requestDevice({
+            acceptAllDevices: true,
+            optionalServices: [serviceUuid],
+          });
+
+          device.removeEventListener('gattserverdisconnected', onDisconnected);
+          device.addEventListener('gattserverdisconnected', onDisconnected);
+
+          const server = await device.gatt.connect();
+          const service = await server.getPrimaryService(serviceUuid);
+          characteristic = await service.getCharacteristic(charUuid);
+
+          setConnectedState(true, device.name || 'Dispositivo');
+          showMessage(`Collegato a ${device.name || 'dispositivo BLE'}`);
+        } catch (err) {
+          characteristic = null;
+          setConnectedState(false);
+          showMessage(`Connessione non riuscita: ${err.message || err}`);
+        }
+      }
+
+      function disconnectBluetooth() {
+        try {
+          if (device && device.gatt && device.gatt.connected) {
+            device.gatt.disconnect();
+          }
+        } finally {
+          characteristic = null;
+          setConnectedState(false);
+          showMessage('Disconnesso');
+        }
+      }
+
+      toggleConnBtn.addEventListener('click', () => {
+        if (device && device.gatt && device.gatt.connected) {
+          disconnectBluetooth();
+        } else {
+          connectBluetooth();
+        }
+      });
+
+      document.querySelectorAll('.cmd-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const cmd = btn.dataset.cmd;
+          const label = LABELS[cmd] || cmd;
+          const bytes = new TextEncoder().encode(cmd);
+
+          if (characteristic && device && device.gatt && device.gatt.connected) {
+            try {
+              if (typeof characteristic.writeValueWithoutResponse === 'function') {
+                await characteristic.writeValueWithoutResponse(bytes);
+              } else {
+                await characteristic.writeValue(bytes);
+              }
+              showMessage(`Inviato BLE: ${label} (${cmd})`);
+              return;
+            } catch (err) {
+              showMessage(`Errore invio ${label} (${cmd}): ${err.message || err}`);
+              return;
+            }
+          }
+
+          showMessage(`Comando: ${label} [${cmd}] (locale/non connesso)`);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
